@@ -146,11 +146,11 @@ export const InstanceList = () => {
     return (
         <ListPageTemplate
             meta={quotaData ? { kind: 'quota', label: 'Flows', used: quotaData.current_usage, limit: quotaData.limit, isUnlimited: quotaData.is_unlimited } : undefined}
-            banner={isSandboxMode && isLimited(total) ? (
-                <Banner variant="warning" name="sandbox-limit" title="Sandbox">
-                    Showing {sandboxEntryLimit} of {total} records. Switch to Production to view all.
-                </Banner>
-            ) : undefined}
+            banner={isSandboxMode && isLimited(total) ? {
+                variant: 'warning',
+                title: 'Sandbox',
+                message: `Showing ${sandboxEntryLimit} of ${total} records. Switch to Production to view all.`,
+            } : undefined}
             title="Flow Instances"
             trail={[{ label: 'Dashboard', onClick: () => navigate('/flow') }]}
             description={

@@ -118,7 +118,7 @@ export const AutomationRulesPage = () => {
                     icon: <Plus />,
                     onSelect: () => navigate('/flow/automation/new'),
                 } : undefined}
-                overflowActions={[{ label: 'Run history', onSelect: () => navigate('/flow/automation/runs') }]}
+                moreActions={[{ id: 'run-history', label: 'Run history', onSelect: () => navigate('/flow/automation/runs') }]}
                 filters={{
                     fields: [
                         { key: 'status', label: 'Status', type: 'select', options: [{ value: 'on', label: 'Enabled' }, { value: 'off', label: 'Disabled' }] },

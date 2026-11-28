@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, DataTable, EmptyState, IconButton, ListPageTemplate, Menu, toast, useConfirm, type DataTableColumn, type MenuItem } from '@so360/design-system';
+import { Badge, DataTable, EmptyState, IconButton, ListPageTemplate, Menu, toast, useConfirm, type DataTableColumn, type MenuItem, type PageAction } from '@so360/design-system';
 import { MoreVertical, Plus, Workflow } from 'lucide-react';
 import { useShellBridge } from '@so360/shell-context';
 import { flowApi } from '../services/flowApi';
@@ -127,13 +127,13 @@ export const FlowDashboard = () => {
         }] : []),
     ];
 
-    const overflowActions: MenuItem[] = [
-        { label: 'Simulator', onSelect: () => navigate('/flow/simulator') },
-        { label: 'Approval Dashboard', onSelect: () => navigate('/flow/approvals/dashboard') },
-        { label: 'Pending Approvals', onSelect: () => navigate('/flow/approvals/pending') },
-        ...(canAccessPolicies ? [{ label: 'Approval Policies', onSelect: () => navigate('/flow/approvals/policies') }] : []),
-        ...(canAccessAutomation ? [{ label: 'Automations', onSelect: () => navigate('/flow/automation') }] : []),
-        { label: 'View Instances', onSelect: () => navigate('/flow/instances') },
+    const moreActions: PageAction[] = [
+        { id: 'simulator', label: 'Simulator', onSelect: () => navigate('/flow/simulator') },
+        { id: 'approval-dashboard', label: 'Approval dashboard', onSelect: () => navigate('/flow/approvals/dashboard') },
+        { id: 'pending-approvals', label: 'Pending approvals', onSelect: () => navigate('/flow/approvals/pending') },
+        ...(canAccessPolicies ? [{ id: 'approval-policies', label: 'Approval policies', onSelect: () => navigate('/flow/approvals/policies') }] : []),
+        ...(canAccessAutomation ? [{ id: 'automations', label: 'Automations', onSelect: () => navigate('/flow/automation') }] : []),
+        { id: 'view-instances', label: 'View instances', onSelect: () => navigate('/flow/instances') },
     ];
 
     return (
@@ -149,7 +149,7 @@ export const FlowDashboard = () => {
                     onSelect: () => navigate('/flow/builder/new'),
                 } : undefined
             }
-            overflowActions={overflowActions}
+            moreActions={moreActions}
             filters={{
                 fields: [
                     {
