@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Save, Plus, Trash2 } from 'lucide-react';
 import RecordNotFound, { isNotFoundError } from '../components/RecordNotFound';
 import { useActivity, useShellBridge } from '@so360/shell-context';
-import { toast, Select, Button, Card, EmptyState, FormPageTemplate, IconButton, Stack, Switch, TextField, Textarea, Checkbox, RadioGroup, Grid, GridItem, useConfirm } from '@so360/design-system';
+import { toast, Select, Button, Card, EmptyState, FormPageTemplate, IconButton, Stack, TextField, Textarea, Checkbox, RadioGroup, Grid, GridItem, useConfirm } from '@so360/design-system';
 import { flowApi } from '../services/flowApi';
 import type { FlowDefinition, FlowState, FlowTransition } from '../types/flow';
 
@@ -228,7 +228,7 @@ export const FlowBuilder = () => {
             trail={[{ label: 'Flows', onClick: () => navigate('/flow') }]}
             onCancel={() => navigate('/flow')}
             // A 36x20 Switch is not a title-area control (every control is 32px): the state is a status chip, the toggle a menu action.
-            status={!isNew ? ({ kind: 'status', label: isActive ? 'Active' : 'Inactive', tone: isActive ? 'success' : 'neutral' } as unknown as React.ReactNode) : undefined}
+            status={!isNew ? ({ kind: 'status', label: isActive ? 'Active' : 'Inactive', tone: isActive ? 'success' : 'neutral' } as unknown as ReactNode) : undefined}
             moreActions={!isNew && canManageFlow ? [
                 { id: 'toggle-active', label: isActive ? 'Disable flow' : 'Enable flow', onSelect: () => { void handleToggleActive(!isActive); } },
             ] : undefined}
