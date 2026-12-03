@@ -132,16 +132,18 @@ describe('Given the Flow Builder for an existing flow', () => {
     await screen.findByDisplayValue('Lead Flow');
   };
 
-  it('When opened / Then a disabled flow loads (include inactive) with the Active switch off', async () => {
+  it('When opened / Then a disabled flow loads (include inactive) with an Inactive status chip and no 20px switch in the title area', async () => {
     await renderBuilder();
     expect(api.getFlowDefinition).toHaveBeenCalledWith('f1', { includeInactive: true });
-    expect(screen.getByRole('switch', { name: 'Active' })).not.toBeChecked();
+    expect(screen.getByText('Inactive')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
-  it('When the Active switch is turned on / Then the flow is enabled via the API', async () => {
+  it('When Enable flow is chosen from the more-actions menu / Then the flow is enabled via the API', async () => {
     api.setFlowActive.mockResolvedValue({ data: FLOW });
     await renderBuilder();
-    fireEvent.click(screen.getByRole('switch', { name: 'Active' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Enable flow' }));
     await waitFor(() => expect(api.setFlowActive).toHaveBeenCalledWith('f1', true));
   });
 
@@ -161,10 +163,10 @@ describe('Given the Flow Builder for an existing flow', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Remove state' })).not.toBeInTheDocument());
   });
 
-  it('Given no workflows.update permission / Then Active switch and Delete are hidden', async () => {
+  it('Given no workflows.update permission / Then the enable/disable action and Delete are hidden', async () => {
     canUpdate = false;
     await renderBuilder();
-    expect(screen.queryByRole('switch', { name: 'Active' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 });

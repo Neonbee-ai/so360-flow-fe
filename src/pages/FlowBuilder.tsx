@@ -227,9 +227,11 @@ export const FlowBuilder = () => {
             title={isNew ? 'New flow' : 'Edit flow'}
             trail={[{ label: 'Flows', onClick: () => navigate('/flow') }]}
             onCancel={() => navigate('/flow')}
-            status={!isNew && canManageFlow ? (
-                <Switch name="flow-active" label="Active" checked={isActive} onCheckedChange={(v) => { void handleToggleActive(v); }} />
-            ) : undefined}
+            // A 36x20 Switch is not a title-area control (every control is 32px): the state is a status chip, the toggle a menu action.
+            status={!isNew ? ({ kind: 'status', label: isActive ? 'Active' : 'Inactive', tone: isActive ? 'success' : 'neutral' } as unknown as React.ReactNode) : undefined}
+            moreActions={!isNew && canManageFlow ? [
+                { id: 'toggle-active', label: isActive ? 'Disable flow' : 'Enable flow', onSelect: () => { void handleToggleActive(!isActive); } },
+            ] : undefined}
             destructiveAction={!isNew && canManageFlow ? (
                 <Button variant="danger" onClick={() => { void handleDelete(); }}>
                     <Trash2 className="w-4 h-4" />
