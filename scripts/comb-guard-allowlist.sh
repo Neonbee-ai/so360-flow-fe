@@ -60,6 +60,24 @@ for entry in "${RULES[@]}"; do
   [ -n "$out" ] && pairs+="$(printf '%s\n' "$out" | sed "s/\$/	$id/")"$'\n'
 done
 
+# File-level rule select-entity-list (mirrors scanSelectEntity in the spec): a <Select opening tag (read up to
+# its closing '>') whose options= come from a tenant data list must be a searchable Combobox (§8.12).
+while IFS= read -r f; do
+  if awk '
+    { L[NR]=$0 }
+    END {
+      for (i=1;i<=NR;i++) {
+        t=L[i]
+        if (t ~ /^[ \t]*(\/\/|\/\*|\*|\{\/\*)/ || index(t,"comb-exception")>0) continue
+        if (t !~ /<Select([^A-Za-z0-9_.]|$)/) continue
+        tag=""
+        for (j=i;j<=NR && j<i+60;j++) { tag=tag L[j] "\n"; if (L[j] ~ /^[ \t]*\/?>/ || L[j] ~ /\/>[ \t]*$/ || (j==i && L[j] ~ />[ \t]*$/)) break }
+        if (tag ~ /options=[{][ \t\n]*([A-Za-z0-9_$.]*[._])?(account|vendor|supplier|customer|contact|tax|currenc|bank|costCent|cost_cent|project|fund|ledger|product|warehouse|employee|people|person)/ || tag ~ /options=[{][ \t\n]*[A-Za-z0-9_$.]*(Account|Vendor|Supplier|Customer|Contact|Tax|Currenc|Bank|CostCent|Project|Fund|Ledger|Product|Warehouse|Employee|People|Person)/) { bad=1 }
+      }
+      exit bad?0:1
+    }' "$f"; then pairs+="$f	select-entity-list"$'\n'; fi
+done < <(grep -rlE '<Select([^A-Za-z0-9_.]|$)' --include='*.tsx' "${roots[@]}" 2>/dev/null | grep -vE '^[^:]*[.](test|spec|stories)[.]tsx$|(^|/)(__tests__|__mocks__|__fixtures__|test|tests|node_modules)/' || true)
+
 # Emit sorted JSON: { "file": ["rule", ...], ... }
 printf '%s' "$pairs" | { grep -v '^$' || true; } | sort -u | {
   printf '{'
